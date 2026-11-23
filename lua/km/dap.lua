@@ -2,7 +2,7 @@
 -- title: dap.lua
 -- abstract: dap plugin config
 -- author: Kevin
--- date: 01 Mar 2026, 17:42
+-- date: 17 Oct 2026, 11:08
 -----------------------------------
 
 ---DAP
@@ -26,6 +26,20 @@ dap.defaults.fallback.switchbuf = 'usevisible,usetab,uselast'
 
 -- Filetype configs
 -- C
+local lldb = vim.fn.exepath("codelldb")
+if lldb == "" then
+  lldb = vim.fn.exepath("lldb-vscode")
+end
+assert(lldb ~= "", "Could not find lldb-dap or lldb-vscode in PATH")
+
+dap.adapters.lldb = {
+  type = "executable",
+  command = lldb,
+  name = "lldb",
+  env = {
+    LLDB_LAUNCH_FLAG_LAUNCH_IN_TTY = "YES",
+  },
+}
 dap.adapters.c = {
   name = "lldb",
   type = "executable",
@@ -40,27 +54,26 @@ dap.adapters.c = {
 }
 
 -- CPP
-dap.configurations.cpp = {
+local cpp = {
   {
-    name = "Launch",
+    name = "Launch current file",
     type = "lldb",
     request = "launch",
     program = function()
-      return vim.fn.input("Path to executable: ", vim.uv.cwd() .. "/", "file")
+      local source = vim.api.nvim_buf_get_name(0)
+      return vim.fn.fnamemodify(source, ":p:r")
     end,
-    cwd = "${workspaceFolder}",
-    stopOnEntry = false,
+    cwd = "${fileDirname}",
     args = {},
-    runInTerminal = false,
-    postRunCommands = { "process handle -p true -s false -n false SIGWINCH" },
+    stopOnEntry = false,
   },
 }
 
+dap.configurations.cpp = cpp
 -- C
-dap.configurations.c = dap.configurations.cpp
-
+dap.configurations.c = cpp
 -- RUST
-dap.configurations.rust = dap.configurations.cpp
+dap.configurations.rust = cpp
 
 -- LUA
 dap.adapters["local-lua"] = {

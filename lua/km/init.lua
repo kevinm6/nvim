@@ -2,7 +2,7 @@
 -- title: init.lua
 -- abstract: plugin init scheme
 -- author: Kevin
--- date: 21 Sep 2026, 16:32
+-- date: 11 Nov 2026, 19:35
 -------------------------------------
 
 ---Hooks to be used for some plugins installation or updates that requires more steps
@@ -98,7 +98,7 @@ vim.pack.add({
   ---Completion
   {
     src = gh("saghen/blink.cmp"),
-    version = vim.version.range(">=1.9.1"),
+    version = vim.version.range("1.*"),
     data = {
       ev = { "InsertEnter", "CmdLineEnter" },
       config = function()

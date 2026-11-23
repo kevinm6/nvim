@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+mmdc --quiet --width 800 --height 600 --scale 1 "$@" >/dev/null
+exit $?

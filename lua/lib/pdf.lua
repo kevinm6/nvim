@@ -2,7 +2,7 @@
 -- title: pdf.lua
 -- abstract: use Neovim as pdf reader (need pdftotext binaries)
 -- author: Kevin
--- date: 22 Mar 2026, 17:03
+-- date: 23 Nov 2026, 09:39
 -------------------------------------
 
 local M = {
@@ -52,17 +52,36 @@ function M.convert_md_to_pdf(cmd)
 
   assert(vim.fn.executable 'pandoc' == 1, "TOpdf: pandoc binary is required")
 
-  local file_path = vim.api.nvim_buf_get_name(0)
-  local pdf_out_path = string.sub(file_path, 1, -3) .. 'pdf'
+  local file_path = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":p")
+  local pdf_out_path = vim.fn.fnamemodify(file_path, ":r") .. ".pdf"
   local dir_file_path = vim.fs.dirname(file_path)
-  local old_cwd = vim.fn.chdir(dir_file_path)
-  local extra_args = cmd ~= "" and vim.split(cmd, " ") or {}
+  local extra_args = cmd and cmd ~= "" and vim.split(cmd, "%s+", { trimempty = true }) or {}
+  for index, arg in ipairs(extra_args) do
+    if arg:match("^%-%-engine=") then
+      extra_args[index] = arg:gsub("^%-%-engine=", "--pdf-engine=")
+    elseif arg == "--engine" then
+      extra_args[index] = "--pdf-engine"
+    end
+  end
+  local mermaid_filter = vim.env.MERMAID_BIN
+  local mermaid_cli = vim.fs.joinpath(vim.fn.stdpath("config"), "lua", "lib", "mermaid-cli")
+  local data_dir = vim.fn.stdpath("data")
+
+  assert(mermaid_filter and mermaid_filter ~= "", "TOpdf: pandoc-mermaid filter is required")
+  assert(vim.fn.executable(mermaid_cli) == 1, "TOpdf: Mermaid CLI wrapper is required")
 
   local args = {
     "pandoc",
     "-V", "geometry:margin=1.5cm",
-    -- "--template", "eisvogelk.latex",
+    "--lua-filter", vim.fs.joinpath(data_dir, "parse-html.lua"),
+    "--template", vim.fs.joinpath(data_dir, "keisvogel.latex"),
     "-f", "gfm+alerts",
+    '--filter', mermaid_filter,
+    "--lua-filter", vim.fs.joinpath(vim.fn.stdpath("config"), "lua", "lib", "resize-mermaid.lua"),
+    '-M', 'toc-no-title=true',
+    '-M', 'mermaid-format=png',
+    '-M', 'mermaid-scale=1',
+    "--resource-path", dir_file_path,
     file_path,
     "-o", pdf_out_path,
     "--syntax-highlighting", "tango",
@@ -72,25 +91,49 @@ function M.convert_md_to_pdf(cmd)
     vim.list_extend(args, extra_args)
   end
 
-  vim.notify("TOpdf: starting conversion...\n executing => " .. table.concat(args, " "))
-  vim.system(args, { text = true }, function(obj)
-    if obj.stderr ~= "" then
-      vim.schedule(function()
-        vim.notify(("TOpdf: stderr =>\n%q"):format(obj.stderr), vim.log.levels.ERROR, { title = "TOpdf: export" })
-        vim.fn.chdir(old_cwd)
-      end)
-      return
-    end
+  local source = table.concat(vim.fn.readfile(file_path, "b"), "\n")
+  local fingerprint = vim.fn.sha256(source .. "\0" .. table.concat(args, "\0"))
+  local temp_dir = vim.fs.joinpath(
+    vim.uv.os_tmpdir(),
+    "nvim-pandoc",
+    vim.fn.sha256(file_path),
+    os.date("%Y-%m-%d")
+  )
+  local cache_marker = vim.fs.joinpath(temp_dir, "input.sha256")
 
-    if obj.stdout ~= "" then
-      vim.schedule(function()
-        vim.notify("TOpdf: stdout => " .. obj.stdout)
-      end)
-    end
+  if vim.fn.filereadable(pdf_out_path) == 1
+      and vim.fn.readfile(cache_marker)[1] == fingerprint then
+    vim.notify("TOpdf: unchanged PDF already generated today")
+    vim.ui.open(pdf_out_path)
+    return
+  end
 
+  if vim.fn.mkdir(temp_dir, "p") ~= 1 and vim.fn.isdirectory(temp_dir) ~= 1 then
+    vim.notify("TOpdf: could not create temporary directory: " .. temp_dir, vim.log.levels.ERROR,
+      { title = "TOpdf: export" })
+    return
+  end
+
+  vim.notify("TOpdf: starting conversion...")
+  vim.system(args, { text = true, cwd = temp_dir, env = { MERMAID_BIN = mermaid_cli } }, function(obj)
     vim.schedule(function()
+      if obj.code ~= 0 then
+        local output = obj.stderr ~= "" and obj.stderr or obj.stdout
+        vim.notify(("TOpdf: pandoc exited with code %d\n%q"):format(obj.code, output), vim.log.levels.ERROR,
+          { title = "TOpdf: export" })
+        return
+      end
+
+      if vim.fn.writefile({ fingerprint }, cache_marker) ~= 0 then
+        vim.notify("TOpdf: could not update temporary cache marker", vim.log.levels.WARN,
+          { title = "TOpdf: export" })
+      end
+
+      if obj.stdout ~= "" then
+        vim.notify("TOpdf: stdout => " .. obj.stdout)
+      end
+
       vim.notify("TOpdf: conversion complete")
-      vim.fn.chdir(old_cwd)
       vim.ui.open(pdf_out_path)
     end)
   end)

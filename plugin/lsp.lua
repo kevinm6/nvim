@@ -2,7 +2,7 @@
 -- title: lsp.lua
 -- abstract: lsp config nvim-0.11
 -- author: Kevin
--- date: 30 May 2026, 10:05
+-- date: 14 Nov 2026, 16:50
 -------------------------------------
 
 local lsp = vim.lsp
@@ -60,10 +60,11 @@ lsp.enable {
   "cssls",
   "lemminx",
   "html",
-  "dockerls",
+  "docker-language-server",
   "groovyls",
   "biome",
   "jdtls",
+  "ruby_lsp",
   "gradle_ls",
   "copilot",
   -- "metals",
