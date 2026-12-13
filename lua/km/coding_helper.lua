@@ -1,7 +1,7 @@
 -------------------------------------
 -- Description  : useful plugins
 -- author: Kevin
--- date: 19 Apr 2026, 20:40
+-- date: 10 Dec 2026, 08:46
 --  NOTE
 --    Font    : Fira Code : 12.5 v|i 92, n/n 90
 --    Fallback: Source Code Pro : 13 v|i 92, n/n 90

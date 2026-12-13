@@ -1,7 +1,7 @@
 local function organize_imports()
   local params = {
     command = "pyright.organizeimports",
-    arguments = { vim.uri_from_bufnr(0) },
+    arguments = { vim.uri_from_buf(0) },
   }
 
   local clients = vim.lsp.get {

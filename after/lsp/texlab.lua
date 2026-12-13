@@ -71,7 +71,7 @@ local function command_factory(cmd)
     client:exec_cmd({
       title = "clean_" .. cmd,
       command = cmd_tbl[cmd],
-      arguments = { { uri = vim.uri_from_bufnr(bufnr) } },
+      arguments = { { uri = vim.uri_from_buf(bufnr) } },
     }, { bufnr = bufnr }, function(err, _)
       if err then
         vim.notify(("TexLab: failed to clean %s files: %s"):format(cmd, err.message), vim.log.levels.ERROR)
@@ -124,7 +124,7 @@ local function buf_change_env(client, bufnr)
     command = "texlab.changeEnvironment",
     arguments = {
       {
-        textDocument = { uri = vim.uri_from_bufnr(bufnr) },
+        textDocument = { uri = vim.uri_from_buf(bufnr) },
         position = { line = pos[1] - 1, character = pos[2] },
         newName = tostring(new),
       },

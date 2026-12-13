@@ -2,7 +2,7 @@
 -- title: lsp.lua
 -- abstract: lsp config nvim-0.11
 -- author: Kevin
--- date: 14 Nov 2026, 16:50
+-- date: 29 Nov 2026, 18:05
 -------------------------------------
 
 local lsp = vim.lsp
@@ -67,6 +67,7 @@ lsp.enable {
   "ruby_lsp",
   "gradle_ls",
   "copilot",
+  "rust_analyzer",
   -- "metals",
   -- "basicls",
 }

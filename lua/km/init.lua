@@ -2,7 +2,7 @@
 -- title: init.lua
 -- abstract: plugin init scheme
 -- author: Kevin
--- date: 11 Nov 2026, 19:35
+-- date: 13 Dec 2026, 10:35
 -------------------------------------
 
 ---Hooks to be used for some plugins installation or updates that requires more steps
@@ -177,7 +177,7 @@ vim.pack.add({
         }
 
         local mason_compiler = require("mason-core.installer.compiler")
-        local mason_path = require("mason-core.path")
+        -- local mason_path = require("mason-core.path")
         local mason_result = require("mason-core.result")
         local npm_compiler = require("mason-core.installer.compiler.compilers.npm")
 

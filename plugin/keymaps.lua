@@ -2,7 +2,7 @@
 -- title: keymaps.lua
 -- abstract: Keymaps for NeoVim
 -- author: Kevin
--- date: 25 Jul 2026, 10:21
+-- date: 10 Dec 2026, 08:43
 -------------------------------------
 
 local map = require("lib.keys").map
@@ -119,12 +119,12 @@ nmap {
 -- nmap { "<S-l>", function() pcall(vim.cmd.bnext) end }
 -- nmap { "<S-h>", function() pcall(vim.cmd.bNext) end }
 nmap { "<Esc>", "<cmd>nohlsearch<cr>" }
-nmap {
-  "Q",
-  function()
-    pcall(vim.cmd.DeleteCurrentBuffer)
-  end,
-}
+-- nmap {
+--   "<leader>q",
+--   function()
+--     pcall(vim.cmd.DeleteCurrentBuffer)
+--   end,
+-- }
 
 -- nmap {
 --   "z=",

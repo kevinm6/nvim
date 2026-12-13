@@ -2,7 +2,7 @@
 -- title: prefs.lua
 -- abstract: NeoVim & VimR preferences
 -- author: Kevin
--- date: 12 Sep 2026, 11:57
+-- date: 13 Dec 2026, 10:33
 -------------------------------------
 
 local settings = {
@@ -41,7 +41,7 @@ local settings = {
   pummaxwidth = 80,
   splitbelow = true,
   splitright = true,
-  updatetime = 100,
+  updatetime = 300,
   updatecount = 0,
   listchars = { tab = "⇥ ", eol = "↲", trail = "~", space = "_", nbsp = "␣" },
   fillchars = { eob = " ", fold = " ", foldopen = "", foldsep = " ", foldclose = "❭", diff = " " },
