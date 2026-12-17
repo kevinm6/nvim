@@ -2,7 +2,7 @@
 -- title: pdf.lua
 -- abstract: use Neovim as pdf reader (need pdftotext binaries)
 -- author: Kevin
--- date: 23 Nov 2026, 09:39
+-- date: 16 Dec 2026, 16:32
 -------------------------------------
 
 local M = {
@@ -63,11 +63,11 @@ function M.convert_md_to_pdf(cmd)
       extra_args[index] = "--pdf-engine"
     end
   end
-  local mermaid_filter = vim.env.MERMAID_BIN
+  local mermaid_filter = vim.fn.stdpath("data") .. "/.venv/bin/pandoc-mermaid"
   local mermaid_cli = vim.fs.joinpath(vim.fn.stdpath("config"), "lua", "lib", "mermaid-cli")
   local data_dir = vim.fn.stdpath("data")
 
-  assert(mermaid_filter and mermaid_filter ~= "", "TOpdf: pandoc-mermaid filter is required")
+  assert(vim.fn.executable(mermaid_filter) == 1, "TOpdf: pandoc-mermaid filter is required")
   assert(vim.fn.executable(mermaid_cli) == 1, "TOpdf: Mermaid CLI wrapper is required")
 
   local args = {
